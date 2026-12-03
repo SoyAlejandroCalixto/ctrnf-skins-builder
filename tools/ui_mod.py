@@ -1,10 +1,10 @@
 """A driver's name and portrait, for the character mods made with character_mod.py.
 
     python ui_mod.py names <game archives> <mods folder>/<Mod name> <character>=<Name> ...
-        A mod of its own that renames drivers (and their default outfit) in every language. The
-        game keeps all the names of a language in one file, looseData/systemData_<lang>.lng, and
-        the launcher refuses two enabled mods that change the same file, so the names of every
-        character mod go together in this one. Run it again with the full list after adding one.
+        A mod that renames drivers (and their default outfit) in every language. The game keeps all
+        the names of a language in one file, looseData/systemData_<lang>.lng; the mod changes only
+        those texts (localized_strings operations), so mods renaming different drivers work
+        together. Merge it into the character's mod to ship the name with the skin.
 
     python ui_mod.py portrait <character> <game archives> <image.png> <mods folder>/<Mod name>
         Adds the character's portrait (character select icon, 148x148; race HUD: racerportrait,
@@ -15,9 +15,10 @@
     python ui_mod.py merge <mods folder>/<Pack name> <mod folder> <mod folder> ...
         One mod with every operation of the given mods (which must not change the same entry).
 
-    python ui_mod.py split <game archives> <pack folder> <character>=<mod folder> ... names=<mod folder>
-        The other way round: one mod per character of a pack (model, textures, portrait), and one
-        with the driver names. Every character in the pack needs a folder.
+    python ui_mod.py split <game archives> <pack folder> <character>=<mod folder> ... [names=<mod folder>]
+        The other way round: one mod per character of a pack (model, textures, portrait, name).
+        Every character in the pack needs a folder; names= only for a pack whose names replace the
+        whole .lng (made before localized_strings), which go in a mod of their own.
 
     python ui_mod.py repack <game archives> <mod folder> ...
         Rebuilds the nested archives of mods built before pak.rebuild kept compression (the
@@ -93,27 +94,29 @@ UI = {
                'portrait': 'megumi', 'icon': '30',
                'archives': ['DriverMegumi.pak', 'update.pak', 'juicedomain_hub.pak', 'juicedomain_onlinemenus.pak',
                             'juicedomain_startscreen.pak']},
+    'velo': {'name': ['SystemData_availableDrivers_32', 'Skin_RealVelo_Default'], 'portrait': 'realvelo', 'icon': '19',
+             'archives': ['DriverRealVelo.pak', 'update.pak'] + MENUS},
 }
 assert set(UI) == set(CHARACTERS)
 
 
-def rename(blob, names):
-    """The .lng again with new texts for {systemData object: text}; returns (bytes, [(object,
-    old text, new text)])."""
+def localized(blob, names):
+    """{object: {field: text}} of the texts of a .lng to change for {systemData object: text}, and
+    [(object, old text, new text)]."""
     z = Igz(blob)
     exnm = z.exnm()
     objects = [n for n, space in exnm if space != 'metafield']
     fields = [n for n, space in exnm if space == 'metafield']
-    changes = []
+    texts, changes = {}, []
     for ref, kind in z.objects():
         if kind != 'igLocalizedStringData':
             continue
         name = objects[z.u64(ref, 0x18) & 0x7FFFFFFF]
-        if name in names and fields[z.u64(ref, 0x20) & 0x7FFFFFFF] in FIELDS:
-            old = z.strings[z.u64(ref, 0x10)].encode('latin-1').decode('utf-8')
-            z.write(ref, 0x10, struct.pack('<Q', z.add_string(names[name])))
-            changes.append((name, old, names[name]))
-    return z.build(), changes
+        field = fields[z.u64(ref, 0x20) & 0x7FFFFFFF]
+        if name in names and field in FIELDS:
+            texts.setdefault(name, {})[field] = names[name]
+            changes.append((name, z.strings[z.u64(ref, 0x10)].encode('latin-1').decode('utf-8'), names[name]))
+    return texts, changes
 
 
 def names(archives, mod_folder, *pairs):
@@ -121,20 +124,24 @@ def names(archives, mod_folder, *pairs):
     for pair in pairs:
         character, text = pair.split('=', 1)
         wanted.update({key: text for key in UI[character]['name']})
-    arc, source = pak.open_archive(archives, pak.UPDATES[0])
-    files = {}
+    arc, _ = pak.open_archive(archives, pak.UPDATES[0])
+    operations = []
     for f in arc.files:
         if not LANGUAGE.fullmatch(f['path']):
             continue
         blob, source = pak.effective(archives, f['path'], pak.UPDATES[0])
-        data, changes = rename(blob, wanted)
-        missing = set(wanted) - {name for name, _, _ in changes}
+        if '!' in source:
+            raise ValueError(f'{f["path"]} is in a nested archive ({source})')
+        texts, changes = localized(blob, wanted)
+        missing = set(wanted) - set(texts)
         if missing:
             raise ValueError(f'{f["path"]}: no name for {sorted(missing)}')
-        files[f['path']] = (data, source)
+        index = next(e['index'] for e in pak.open_archive(archives, source)[0].files if e['path'] == f['path'])
+        operations.append((None, {'kind': 'localized_strings', 'archive': source, 'asset': f['path'], 'index': index,
+                                  'original_sha256': hashlib.sha256(blob).hexdigest(), 'strings': texts}))
         print(f'  {f["path"]}: ' + ', '.join(sorted({f'{old} -> {new}' for _, old, new in changes})))
-    write_package(archives, Path(mod_folder), files, None,
-                  'Driver names for the character mods: ' + ', '.join(p.split('=', 1)[1] for p in pairs) + '.')
+    write_mod(mod_folder, operations,
+              'Driver names for the character mods: ' + ', '.join(p.split('=', 1)[1] for p in pairs) + '.')
 
 
 def area_resize(image, w, h):
@@ -264,7 +271,7 @@ def write_mod(target, operations, description):
         'id': ''.join(c if c.isalnum() else '-' for c in target.name.lower()).strip('-')[:80],
         'name': target.name, 'version': '1.0.0', 'author': 'character_import',
         'description': description,
-        'requiresCapabilities': ['archive-assets'],
+        'requiresCapabilities': sorted({mod_format.KINDS[op['kind']] for _, op in operations}),
         'compatibility': {'online': 'allowed'},
         'operations': [op for _, op in operations],
     }
@@ -275,17 +282,38 @@ def write_mod(target, operations, description):
     print(f'{target}: {len(operations)} entries.')
 
 
+def combine(operations):
+    """The (source, op) pairs with the localized_strings operations of each entry joined in one;
+    raises if two change the same entry, or the same text of one."""
+    whole, texts, joined, out = {}, {}, {}, []
+    for source, op in operations:
+        entry = (op['archive'].lower(), op['asset'].lower())
+        if op['kind'] != 'localized_strings':
+            other = whole.get(entry) or next((s for (e, _), s in texts.items() if e == entry), None)
+            if other:
+                raise ValueError(f'{op["asset"]} is changed by both {other} and {source}')
+            whole[entry] = source
+            out.append((source, op))
+            continue
+        for o, fields in op['strings'].items():
+            for f in fields:
+                other = whole.get(entry) or texts.get((entry, (o, f)))
+                if other:
+                    raise ValueError(f'{op["asset"]} {o} {f} is changed by both {other} and {source}')
+                texts[(entry, (o, f))] = source
+        if entry in joined:
+            for o, fields in op['strings'].items():
+                joined[entry]['strings'].setdefault(o, {}).update(fields)
+            continue
+        joined[entry] = dict(op, strings={o: dict(f) for o, f in op['strings'].items()})
+        out.append((source, joined[entry]))
+    return out
+
+
 def merge(target, *sources):
-    """One mod with the operations of several (they must not change the same entry)."""
+    """One mod with the operations of several (they must not change the same entry or text)."""
     manifests = [json.loads((Path(s) / 'mod.json').read_text(encoding='utf-8')) for s in sources]
-    claimed = {}
-    for source, m in zip(sources, manifests):
-        for op in m['operations']:
-            key = (op['archive'].lower(), op['asset'].lower())
-            if key in claimed:
-                raise ValueError(f'{op["asset"]} is changed by both {claimed[key]} and {source}')
-            claimed[key] = source
-    write_mod(target, [(source, op) for source, m in zip(sources, manifests) for op in m['operations']],
+    write_mod(target, combine([(source, op) for source, m in zip(sources, manifests) for op in m['operations']]),
               'Contains: ' + ', '.join(m['name'] for m in manifests) + '.')
 
 
@@ -323,8 +351,18 @@ def split(archives, pack, *pairs):
     manifest = json.loads((pack / 'mod.json').read_text(encoding='utf-8'))
     targets = dict(pair.split('=', 1) for pair in pairs)
     find = owner(archives)
+    by_name = {n: c for c, v in UI.items() for n in v['name']}
     groups = {}
     for op in manifest['operations']:
+        if op['kind'] == 'localized_strings':
+            parts = {}
+            for o, fields in op['strings'].items():
+                if o not in by_name:
+                    raise ValueError(f'{op["asset"]}: {o} belongs to no character')
+                parts.setdefault(by_name[o], {})[o] = fields
+            for c, strings in parts.items():
+                groups.setdefault(c, []).append((pack, dict(op, strings=strings)))
+            continue
         groups.setdefault(find(op), []).append((pack, op))
     missing = set(groups) - set(targets)
     if missing:

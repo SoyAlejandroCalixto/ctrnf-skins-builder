@@ -1205,7 +1205,7 @@ for n, target in enumerate(fit.get('lods', [])):
     lod_path = Path(out_path).with_name(f'{Path(out_path).stem}_lod{n}.glb')
     if lod_path.exists():
         lod_path.unlink()
-    if len(mesh.data.vertices) <= target:
+    if exported_count(mesh) <= target:  # as the game counts them (split per UV), not Blender's
         continue
     obj = reduced(mesh, target)
     bpy.ops.object.select_all(action='DESELECT')

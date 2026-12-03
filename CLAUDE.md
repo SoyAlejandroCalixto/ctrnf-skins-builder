@@ -37,7 +37,7 @@ memorias de Claude Code sobre este proyecto: lo que valga para todos va aquí; l
 | `tools/hka.py` | Animaciones Havok de los pilotos (`anims/Drivers/<X>.hka`): esqueleto, animaciones, pose de un fotograma. |
 | `tools/ui_mod.py` | `names` (mod "Nombres de pilotos"), `portrait` (se añade a un mod ya hecho), `merge`, `split`, `repack`. Tabla `UI`. |
 | `tools/check_launcher.py` | Simula la preparación de mods del launcher (sin abrir el juego). |
-| `tools/blender/` | Inspección/revisión en Blender: `inspect.py`, `mats.py`, `seated.py`, `closeup2.py`, `xps_import.py`, `overlay.py` (modelo sobre el piloto en rayos X), `posed.py` (en la animación real del piloto, sobre el kart); `curl.py` cierra los dedos del modelo en su pose de reposo. |
+| `tools/blender/` | Inspección/revisión en Blender: `inspect.py`, `mats.py`, `seated.py`, `closeup2.py`, `xps_import.py`, `overlay.py` (modelo sobre el piloto en rayos X), `posed.py` (en la animación real del piloto, sobre el kart); `curl.py` cierra los dedos del modelo en su pose de reposo; `portrait.py` prepara el retrato del selector a partir de una imagen del usuario. |
 | `tools/unzip.py` | Extrae zips de forma segura (rechaza rutas `..`). |
 | `examples/*.json` | `fit.json` de referencia por tipo de modelo. Su `"model"` apunta a rutas viejas: cámbialo (las rutas relativas se leen desde la carpeta del `fit.json`). |
 | `work/` | Trabajo por modelo: `work/<nombre>/src`, `fit.json`, salidas `.glb`/`.png`, renders; fuentes de mods en `work/mods/`. |
@@ -61,6 +61,7 @@ Comandos: `B` = ruta de Blender de `config.json`, `A` = `archives`, `M` = `mods`
 | `isabella` | Isabella | `Outfit` | 0-4 | PAKs anidados en update.pak; humana muy alta (cabeza a ~2,06 m, pelo hasta 2,37), proporciones normales; LOD 4 pequeño (3156): pide `"lods"` con el último nivel bajo (~2350) |
 | `pasadena` | Pasadena O'Possum (`DriverPOM`) | `UpperBody` | 0-4 | PAKs anidados en update2.pak; esqueleto casi igual que Megumi (1,69 m), LOD 0 18 550 |
 | `brio` | Dr. Nitrus Brio (`DriverNBO`, materiales `DriverNBrio`) | `NBrio` | 0-4 | PAKs anidados en update2.pak; 2 m, cabeza enorme, cuello largo, brazos largos; dos entradas de nombre, `availableDrivers_29` y `_43` (la que muestra la selección); `names` cambia las dos |
+| `velo` | Real Velo (`DriverRealVelo`, modelos `RealVelo`) | `Body` | 0,1,3,4 | PAKs anidados en update.pak; 1,09 m con pelo, cabeza enorme, torso corto y ancho, piernas y brazos cortos (cadera a 0,35 m): para personajes rechonchos o cabezones (dibujos tipo huevo/bola). Al volante sus manos llegan delante, al aro; sus LODs reducidos crecen mucho al exportar: `"lods"` con factores ~0.88, 0.78 y 0.66 (LOD 1, 3, 4) |
 
 **Añadir otro piloto:** busca su nombre interno en `looseData/systemData_en.lng` (dentro de
 `update2.pak`; p. ej. "Hunter" → `DriverHunter`), sus archivos `Driver<X>_Outfit_Default_skins.pak`,
@@ -89,7 +90,14 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
    - escaneo sin esqueleto: `vaultboy_on_coco.json` (+ `vaultboy_joints_reference.json`);
    - esqueleto estilo Mixamo (`Hips`, `LeftArm`...), párpados cerrados: `sonic_on_cortex.json`;
    - bípedo sobre cuadrúpedo (Pura): `rigby_on_pura.json`;
-   - malla sin esqueleto con pesos hechos por zonas: `jake_on_geary.json` + `jake_rig_weights.py`;
+   - escultura sin esqueleto con los brazos en relieve pegados al cuerpo (no hay piel debajo):
+     `jake_on_velo.json` + `jake_velo_prep.py` (quita la capa negra de contorno, reduce, aplasta el
+     relieve sobre una elipse ajustada a la sección del cuerpo en cada altura, borra las caras que
+     quedan dobladas hacia dentro, añade brazos de tubo con puños y pesos por zonas). Brazos de
+     tubo sobre un cuerpo más ancho que el del piloto: con `"offset"` hacia dentro en el brazo
+     (`upperarm`) el tramo hasta el codo queda dentro del cuerpo y el antebrazo sale limpio hacia
+     el volante; las caderas del modelo, dentro del cuerpo, para que la pierna se doble oculta.
+     Exporta con `export_animations=False` y borra la animación del FBX, o su transformación vuelve;
    - piezas sueltas sin pesos (FBX de SFM con huesos como empties, personaje sin extremidades tipo
      Rayman): `rayman_on_brio.json` + `rayman_rig_pieces.py` (un hueso por pieza según su centro;
      manos y pies rígidos con `"align"`, cabeza rígida en `Bone_Neck`);
@@ -122,25 +130,43 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
    falló, o los `"lods"` son altos).
 8. **Retrato** (solo si el usuario da una imagen): `python -I tools/ui_mod.py portrait <piloto> "$A" work/portraits/<n>.png work/mods/<Nombre del mod>`
    (PNG RGBA cuadrado, fondo transparente, **boca abajo**: así guarda el juego los retratos).
+   Con una imagen cualquiera del usuario (cuerpo entero, fondo transparente, PNG/WebP), prepárala con
+   `"$B" -b --factory-startup --python tools/blender/portrait.py -- <crop.json> <dir de salida>`
+   (rutas absolutas; ver su docstring). `crop.json` lleva por personaje `"src"`, `"center"` y
+   `"size"` (cuadrado alrededor de la cara, en píxeles de la imagen) y lo recorta a la **ventana del
+   selector** (el recuadro claro con borde azul, medido en los 56 iconos del juego y en una captura):
+   lados y base cortados en recto por su borde, como el cuerpo de los originales; por arriba solo
+   sobresale la cabeza (libre por encima de `"free_above"`, 40 por defecto). **Sin contorno**: los
+   originales no lo llevan. Reglas del encuadre:
+   - La cabeza llena la ventana, entera, con poco aire; el cuerpo queda cortado por el borde.
+   - El cuadrado no debe cortar la cabeza por arriba: si la imagen tiene pelo/gorro más arriba,
+     amplía `"size"` o sube `"center"` (mide la fila superior opaca de la imagen en esas columnas).
+   - Si por arriba se cortaría otra cosa (espada, brazos, puños, o la imagen acaba ahí):
+     `"cut_top": true` la corta por el borde superior del marco (y≈19,5 del icono) y baja el
+     recorte para que la cabeza quede debajo de esa línea.
+   - Para situar la cara, mide en la imagen (p. ej. el recuadro de los píxeles blancos de los ojos),
+     no a ojo: la imagen que ve Claude puede venir escalada.
+   Revisa `sheet.jpg` (4 por fila, luego con la ventana dibujada) junto a dos originales
+   (`custo_ico_char_racer_NN`, decodificado con `texture.Texture(...).read()` y girado) y, después de
+   meterlo, una captura del selector del usuario. La casilla seleccionada sale ampliada: es el juego.
    `character_mod build` rehace la carpeta del mod y borra el retrato: vuelve a pasar `portrait`.
    **Nunca un retrato renderizado del modelo**: sin imagen del usuario, se queda el original.
    La selección de personaje usa `custo_ico_char_racer_NN` (material `Racer_<X>` de
    `RacerPortraits_materials.igz`, copiado en cada `juicedomain_*.pak`), no `racerportrait` (HUD).
 9. **Nombre**: `python -I tools/ui_mod.py names "$A" "work/mods/Nombres de pilotos" crash=Mario hunter="Gordon Freeman" ...`
-   con la lista **completa** de pilotos cambiados (todos en un solo mod: el launcher no deja que dos
-   mods toquen el mismo `systemData_<idioma>.lng`). Saca los nombres actuales del mod existente antes
-   de rehacerlo.
+   con los pilotos cambiados. Escribe operaciones `localized_strings` (solo esos textos de
+   `systemData_<idioma>.lng`, capacidad `localized-strings`): mods que renombran pilotos distintos
+   se combinan en el launcher sin conflicto. Saca los nombres actuales del mod existente antes de
+   rehacerlo (lee `CRacerBaseData::_displayName` de su `.lng` o sus `strings` en `mod.json`).
 10. **Unir en un solo pack**: todos los mods van juntos en un pack (por defecto "Crossover Skin Pack"):
     `python -I tools/ui_mod.py merge "$M/Crossover Skin Pack" work/mods/<cada mod> ... "work/mods/Nombres de pilotos"`.
     No dejes mods sueltos en `mods/`. Si `mods/` ya tiene mods sueltos de este repo, pregunta antes de
     moverlos a `<portable>/mod-state/removed/`. Si el usuario pide un mod por personaje, sepáralo:
-    `python -I tools/ui_mod.py split "$A" "$M/<Pack>" crash=work/mods/split/Mario ... names="work/mods/split/Nombres de pilotos"`
-    (todos los pilotos del pack; los nombres siempre en un mod aparte), mueve el pack a
-    `mod-state/removed/` y copia las carpetas a `mods/`. Si cada mod se va a distribuir solo y el
-    usuario quiere el nombre dentro de cada uno: `names "$A" work/mods/names_tmp/<dir> <piloto>=<Nombre>`
-    por personaje y `merge work/mods/single/<dir> work/mods/split/<dir> work/mods/names_tmp/<dir>`.
-    Avísale antes: todos cambian `systemData_<idioma>.lng`, así que el launcher no deja activar dos
-    de esos mods a la vez ("Mod conflicts"); `check_launcher` con todos en `mods/` falla por eso. Para rehacer un personaje de un pack sin sus
+    `python -I tools/ui_mod.py split "$A" "$M/<Pack>" crash=work/mods/split/Mario ...`
+    (todos los pilotos del pack; cada mod lleva su nombre), mueve el pack a `mod-state/removed/` y
+    copia las carpetas a `mods/`. Un pack viejo cuyos nombres reemplazan el `.lng` entero
+    (`archive_asset` de `systemData_*.lng`) necesita `names=<carpeta>` en `split` y deja los nombres
+    aparte: rehaz antes los nombres con `names` y únelos al pack sin esas operaciones. Para rehacer un personaje de un pack sin sus
     fuentes de mod, `build` y luego `merge` con sus operaciones `!ui!` (retratos) del mod separado.
 11. **Comprobar**: `python -I tools/check_launcher.py "<portable>"` → debe listar los mods y decir
     `OK`. Si dice "A mod session is already running", el juego está abierto (normal).
@@ -228,7 +254,7 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
   pegados al cuerpo (brazos en L); Isabella estira los brazos hacia el volante. Con modelos muy
   musculosos la L se nota más: avísalo al elegir piloto.
 - **Manos al volante**: si la mano del modelo es más corta que la del piloto, estira el antebrazo
-  hasta `Bone_[LR]_Middle` y ancla ahí la mano (`"to": ["Bone_L_Middle"]`), como en `jake_on_geary.json`.
+  hasta `Bone_[LR]_Middle` y ancla ahí la mano (`"to": ["Bone_L_Middle"]`), como en `jake_on_velo.json`.
 - **LODs reducidos** (`blender_fit` `reduced`): parten más vértices en las costuras, así que los
   `"lods"` llevan factores por nivel (p. ej. 0.9, 0.84, 0.8, 0.76, 0.8). Mira la salida de `build`:
   **ninguno por encima del juego**. Cara hecha de varias mallas (cara, boca, tarjetas de cejas): al

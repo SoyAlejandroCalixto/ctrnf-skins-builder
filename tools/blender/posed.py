@@ -3,7 +3,8 @@ driver's real animation (anims/Drivers/<driver>.hka, read by tools/hka.py): the 
 
     blender -b --python tools/blender/posed.py -- <archives> <character> <animation> <frame> <out.png> <view> <glb>[=atlas.png] ... [--kart=<kart.glb>]
 
-view: side (from the left), front, back, quarter, top, or side:<ortho>:<x,y,z> to frame a part
+view: side (from the left), right, front, back, quarter, rquarter (front right), rback, top, or
+side:<ortho>:<x,y,z> to frame a part
 (ortho size and target in the posed space; the game faces +X, left is +Y, up is Z). One glb
 renders opaque; several render see-through, the first red, the next ones blue / green. A
 glb=atlas.png renders with that image, as the game does. race_driver_idle frame 0 is the pose
@@ -95,7 +96,7 @@ if frame_part:
     size, target = float(frame_part[0]), Vector(eval('(' + frame_part[1] + ')'))
 cam.data.ortho_scale = size
 d = {'side': (0, 1, 0), 'front': (1, 0, 0), 'back': (-1, 0, 0), 'quarter': (1, 1, 0.5),
-     'top': (0, 0, 1)}[name]
+     'top': (0, 0, 1), 'right': (0, -1, 0), 'rquarter': (1, -1, 0.5), 'rback': (-1, -1, 0.3)}[name]
 cam.location = target + Vector(d).normalized() * 5
 up = 'Y' if name != 'top' else 'X'
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y' if name != 'top' else 'X').to_euler()

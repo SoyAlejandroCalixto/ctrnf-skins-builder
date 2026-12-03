@@ -1,0 +1,197 @@
+{
+ "model": "prep/jake_rigged.glb",
+ "rotate_z": 90,
+ "radial_scale": 2.75,
+ "segments": {
+  "body": {
+   "bone": "Bone_Pelvis",
+   "rigid": 2.75,
+   "from": [
+    "body"
+   ],
+   "to": [
+    "Bone_Pelvis"
+   ]
+  },
+  "upperarm_L": {
+   "bone": "Bone_L_UpperArm",
+   "from": [
+    "upperarm_L",
+    "forearm_L"
+   ],
+   "to": [
+    "Bone_L_UpperArm",
+    "Bone_L_Forearm"
+   ],
+   "offset": [
+    0,
+    -0.07,
+    0
+   ]
+  },
+  "forearm_L": {
+   "bone": "Bone_L_Forearm",
+   "from": [
+    "forearm_L",
+    "hand_L"
+   ],
+   "to": [
+    "Bone_L_Forearm",
+    "Bone_L_Middle"
+   ]
+  },
+  "hand_L": {
+   "bone": "Bone_L_Hand",
+   "rigid": 2.75,
+   "from": [
+    "hand_L"
+   ],
+   "to": [
+    "Bone_L_Middle"
+   ],
+   "align_from": [
+    "hand_L",
+    "handtip_L"
+   ],
+   "align": [
+    "Bone_L_Middle",
+    "Bone_L_MiddleB"
+   ]
+  },
+  "upperarm_R": {
+   "bone": "Bone_R_UpperArm",
+   "from": [
+    "upperarm_R",
+    "forearm_R"
+   ],
+   "to": [
+    "Bone_R_UpperArm",
+    "Bone_R_Forearm"
+   ],
+   "offset": [
+    0,
+    0.07,
+    0
+   ]
+  },
+  "forearm_R": {
+   "bone": "Bone_R_Forearm",
+   "from": [
+    "forearm_R",
+    "hand_R"
+   ],
+   "to": [
+    "Bone_R_Forearm",
+    "Bone_R_Middle"
+   ]
+  },
+  "hand_R": {
+   "bone": "Bone_R_Hand",
+   "rigid": 2.75,
+   "from": [
+    "hand_R"
+   ],
+   "to": [
+    "Bone_R_Middle"
+   ],
+   "align_from": [
+    "hand_R",
+    "handtip_R"
+   ],
+   "align": [
+    "Bone_R_Middle",
+    "Bone_R_MiddleB"
+   ]
+  },
+  "thigh_L": {
+   "bone": "Bone_L_Thigh",
+   "from": [
+    "thigh_L",
+    "calf_L"
+   ],
+   "to": [
+    "Bone_L_Thigh",
+    "Bone_L_Calf"
+   ]
+  },
+  "calf_L": {
+   "bone": "Bone_L_Calf",
+   "from": [
+    "calf_L",
+    "foot_L"
+   ],
+   "to": [
+    "Bone_L_Calf",
+    "Bone_L_Foot"
+   ]
+  },
+  "foot_L": {
+   "bone": "Bone_L_Foot",
+   "rigid": 2.75,
+   "from": [
+    "foot_L"
+   ],
+   "to": [
+    "Bone_L_Foot"
+   ],
+   "align_from": [
+    "foot_L",
+    "toe_L"
+   ],
+   "align": [
+    "Bone_L_Foot",
+    "Bone_L_Toe0"
+   ]
+  },
+  "thigh_R": {
+   "bone": "Bone_R_Thigh",
+   "from": [
+    "thigh_R",
+    "calf_R"
+   ],
+   "to": [
+    "Bone_R_Thigh",
+    "Bone_R_Calf"
+   ]
+  },
+  "calf_R": {
+   "bone": "Bone_R_Calf",
+   "from": [
+    "calf_R",
+    "foot_R"
+   ],
+   "to": [
+    "Bone_R_Calf",
+    "Bone_R_Foot"
+   ]
+  },
+  "foot_R": {
+   "bone": "Bone_R_Foot",
+   "rigid": 2.75,
+   "from": [
+    "foot_R"
+   ],
+   "to": [
+    "Bone_R_Foot"
+   ],
+   "align_from": [
+    "foot_R",
+    "toe_R"
+   ],
+   "align": [
+    "Bone_R_Foot",
+    "Bone_R_Toe0"
+   ]
+  }
+ },
+ "atlas": {
+  "size": 1024,
+  "slot": "Body"
+ },
+ "lods": [
+  21142,
+  10600,
+  4650,
+  2350
+ ]
+}

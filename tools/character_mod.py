@@ -111,6 +111,11 @@ CHARACTERS = {
                       'DriverNBO_Outfit_Default_Skins.pak', 'DriverNBO_Outfit_Default_Cutscene_Skins.pak',
                       'materialinstances/NBrio_materials.igz',
                       'DriverNBrio_Outfit_Default_materials.pak', 'NBrio'),
+    # Real Velo: archives in update.pak; no level 2.
+    'velo': character('actors_stripped/Drivers/RealVelo_Lod{n}_stripped.igz',
+                      'DriverRealVelo_Outfit_Default_skins.pak', 'DriverRealVelo_Outfit_Default_Cutscene_skins.pak',
+                      'materialinstances/Actors/Octane/Characters/RealVelo_materials.igz',
+                      'DriverRealVelo_Outfit_Default_materials.pak', 'Body', lods=(0, 1, 3, 4)),
 }
 
 
