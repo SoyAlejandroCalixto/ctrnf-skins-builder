@@ -116,6 +116,17 @@ CHARACTERS = {
                       'DriverRealVelo_Outfit_Default_skins.pak', 'DriverRealVelo_Outfit_Default_Cutscene_skins.pak',
                       'materialinstances/Actors/Octane/Characters/RealVelo_materials.igz',
                       'DriverRealVelo_Outfit_Default_materials.pak', 'Body', lods=(0, 1, 3, 4)),
+    # Komodo Joe: no level 2.
+    'komodojoe': character('actors_stripped/Drivers/KomodoJoeDriver_lod{n}_stripped.igz',
+                           'driverkomodojoe_outfit_default_skins.pak',
+                           'driverkomodojoe_outfit_default_cutscene_skins.pak',
+                           'materialinstances/Actors/Octane/Characters/KomodoJoeDriver_materials.igz',
+                           'driverkomodojoe_outfit_default_materials.pak', 'Skin', lods=(0, 1, 3, 4)),
+    'pinstripe': character('actors_stripped/Drivers/DriverPinstripe_lod{n}_stripped.igz',
+                           'driverpinstripe_outfit_default_skins.pak',
+                           'driverpinstripe_outfit_default_cutscene_skins.pak',
+                           'materialinstances/Actors/Octane/Characters/PinstripeDriver_materials.igz',
+                           'driverpinstripe_outfit_default_materials.pak', 'PinstripeDriver'),
 }
 
 

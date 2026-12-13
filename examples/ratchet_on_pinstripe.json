@@ -1,0 +1,319 @@
+{
+ "model": "ratchet_curled.glb",
+ "rotate_z": 0,
+ "weld": 1e-05,
+ "radial_scale": 0.5,
+ "texture_dirs": [
+  "src/inner"
+ ],
+ "atlas": {
+  "size": 2048,
+  "slot": "PinstripeDriver"
+ },
+ "segments": {
+  "Bone": {
+   "bone": "Bone_Pelvis",
+   "from": [
+    "Bone.001",
+    "Neck"
+   ],
+   "to": [
+    "Bone_Pelvis",
+    "Bone_Neck"
+   ]
+  },
+  "Neck": {
+   "bone": "Bone_Neck",
+   "from": [
+    "Neck",
+    "Head"
+   ],
+   "to": [
+    "Bone_Neck",
+    "Bone_neckB"
+   ]
+  },
+  "Head": {
+   "bone": "Bone_Head",
+   "rigid": 0.5,
+   "from": [
+    "Head"
+   ],
+   "to": [
+    "Bone_neckB"
+   ]
+  },
+  "Mouth": {
+   "bone": "Bone_Head",
+   "rigid": 0.5,
+   "from": [
+    "Head"
+   ],
+   "to": [
+    "Bone_neckB"
+   ]
+  },
+  "Eyes": {
+   "bone": "Bone_C_headTop",
+   "rigid": 0.5,
+   "from": [
+    "Head"
+   ],
+   "to": [
+    "Bone_neckB"
+   ]
+  },
+  "Arm_Left_1": {
+   "bone": "Bone_L_UpperArm",
+   "from": [
+    "Arm_Left_1",
+    "Arm_Left_2"
+   ],
+   "to": [
+    "Bone_L_UpperArm",
+    "Bone_L_Forearm"
+   ]
+  },
+  "Arm_Left_2": {
+   "bone": "Bone_L_Forearm",
+   "from": [
+    "Arm_Left_2",
+    "Hand_Left"
+   ],
+   "to": [
+    "Bone_L_Forearm",
+    "Bone_L_Hand"
+   ]
+  },
+  "Hand_Left": {
+   "bone": "Bone_L_Hand",
+   "rigid": 0.5,
+   "from": [
+    "MiddleFinger_Left_2"
+   ],
+   "to": [
+    "Bone_L_Middle"
+   ],
+   "align_from": [
+    "Hand_Left",
+    "MiddleFinger_Left_2"
+   ],
+   "align": [
+    "Bone_L_Hand",
+    "Bone_L_Middle"
+   ],
+   "roll_from": [
+    "Forefinger_Left_2",
+    "LittleFinger_Left_2"
+   ],
+   "roll": [
+    "Bone_L_Index",
+    "Bone_L_Pinky"
+   ]
+  },
+  "Bone.043": {
+   "bone": "Bone_R_UpperArm",
+   "from": [
+    "Bone.043",
+    "Bone.044"
+   ],
+   "to": [
+    "Bone_R_UpperArm",
+    "Bone_R_Forearm"
+   ]
+  },
+  "Bone.044": {
+   "bone": "Bone_R_Forearm",
+   "from": [
+    "Bone.044",
+    "Hand_Right"
+   ],
+   "to": [
+    "Bone_R_Forearm",
+    "Bone_R_Hand"
+   ]
+  },
+  "Hand_Right": {
+   "bone": "Bone_R_Hand",
+   "rigid": 0.5,
+   "from": [
+    "MiddleFinger_Right_2"
+   ],
+   "to": [
+    "Bone_R_Middle"
+   ],
+   "align_from": [
+    "Hand_Right",
+    "MiddleFinger_Right_2"
+   ],
+   "align": [
+    "Bone_R_Hand",
+    "Bone_R_Middle"
+   ],
+   "roll_from": [
+    "Forefinger_Right_2",
+    "LittleFinger_Right_2"
+   ],
+   "roll": [
+    "Bone_R_Index",
+    "Bone_R_Pinky"
+   ]
+  },
+  "Bone.038": {
+   "bone": "Bone_L_Thigh",
+   "from": [
+    "Bone.038",
+    "Bone.039"
+   ],
+   "to": [
+    "Bone_L_Thigh",
+    "Bone_L_Calf"
+   ]
+  },
+  "Bone.039": {
+   "bone": "Bone_L_Calf",
+   "from": [
+    "Bone.039",
+    "Bone.041"
+   ],
+   "to": [
+    "Bone_L_Calf",
+    "Bone_L_Foot"
+   ]
+  },
+  "Bone.041": {
+   "bone": "Bone_L_Foot",
+   "rigid": 0.5,
+   "from": [
+    "Bone.041"
+   ],
+   "to": [
+    "Bone_L_Foot"
+   ],
+   "align_from": [
+    "Bone.041",
+    "Bone.041_end"
+   ],
+   "align": [
+    "Bone_L_Foot",
+    "Bone_L_toe"
+   ],
+   "turn": [
+    0,
+    1,
+    0,
+    -8
+   ]
+  },
+  "Bone.066": {
+   "bone": "Bone_R_Thigh",
+   "from": [
+    "Bone.066",
+    "Bone.067"
+   ],
+   "to": [
+    "Bone_R_Thigh",
+    "Bone_R_Calf"
+   ]
+  },
+  "Bone.067": {
+   "bone": "Bone_R_Calf",
+   "from": [
+    "Bone.067",
+    "Bone.069"
+   ],
+   "to": [
+    "Bone_R_Calf",
+    "Bone_R_Foot"
+   ]
+  },
+  "Bone.069": {
+   "bone": "Bone_R_Foot",
+   "rigid": 0.5,
+   "from": [
+    "Bone.069"
+   ],
+   "to": [
+    "Bone_R_Foot"
+   ],
+   "align_from": [
+    "Bone.069",
+    "Bone.069_end"
+   ],
+   "align": [
+    "Bone_R_Foot",
+    "Bone_R_toe"
+   ],
+   "turn": [
+    0,
+    1,
+    0,
+    -8
+   ]
+  }
+ },
+ "bones": {
+  "Bone": "Bone_Pelvis",
+  "Bone.001": "Bone_Spine1",
+  "Bone.002": "Bone_Spine2",
+  "Bone.003": "Bone_Spine4",
+  "Shoulder_Left": "Bone_L_Clavicle",
+  "Bone.042": "Bone_R_Clavicle",
+  "Bone.037": "Bone_L_Thigh",
+  "Bone.065": "Bone_R_Thigh",
+  "Eyes": "Bone_C_headTop",
+  "Head": "Bone_Head",
+  "Mouth": "Bone_Head",
+  "Crane_Left": "Bone_Head",
+  "Hear_Left_1": "Bone_Head",
+  "Hear_Left_2": "Bone_Head",
+  "Crane_Right": "Bone_Head",
+  "Hear_Right_1": "Bone_Head",
+  "Hear_Right_2": "Bone_Head",
+  "Forefinger_Left_1": "Bone_L_Hand",
+  "Forefinger_Left_2": "Bone_L_Hand",
+  "Forefinger_Left_3": "Bone_L_Hand",
+  "MiddleFinger_Left_1": "Bone_L_Hand",
+  "MiddleFinger_Left_2": "Bone_L_Hand",
+  "MiddleFinger_Left_3": "Bone_L_Hand",
+  "Annular_Left_1": "Bone_L_Hand",
+  "Annular_Left_2": "Bone_L_Hand",
+  "Annular_Left_3": "Bone_L_Hand",
+  "LittleFinger_Left_1": "Bone_L_Hand",
+  "LittleFinger_Left_2": "Bone_L_Hand",
+  "LittleFinger_Left_3": "Bone_L_Hand",
+  "Thumb_Left_1": "Bone_L_Hand",
+  "Thumb_Left_2": "Bone_L_Hand",
+  "Thumb_Left_3": "Bone_L_Hand",
+  "Forefinger_Right_1": "Bone_R_Hand",
+  "Forefinger_Right_2": "Bone_R_Hand",
+  "Forefinger_Right_3": "Bone_R_Hand",
+  "MiddleFinger_Right_1": "Bone_R_Hand",
+  "MiddleFinger_Right_2": "Bone_R_Hand",
+  "MiddleFinger_Right_3": "Bone_R_Hand",
+  "Annular_Right_1": "Bone_R_Hand",
+  "Annular_Right_2": "Bone_R_Hand",
+  "Annular_Right_3": "Bone_R_Hand",
+  "LittleFinger_Right_1": "Bone_R_Hand",
+  "LittleFinger_Right_2": "Bone_R_Hand",
+  "LittleFinger_Right_3": "Bone_R_Hand",
+  "Thumb_Right_1": "Bone_R_Hand",
+  "Thumb_Right_2": "Bone_R_Hand",
+  "Thumb_Right_3": "Bone_R_Hand",
+  "Bone.040": "Bone_L_Calf",
+  "Bone.068": "Bone_R_Calf"
+ },
+ "lods": [
+  11000,
+  10000,
+  9650,
+  4950,
+  3300
+ ],
+ "lod_keep": [
+  "Bone_C_headTop"
+ ],
+ "drop_groups": [
+  "Bone.01"
+ ]
+}

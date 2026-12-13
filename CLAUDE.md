@@ -61,7 +61,9 @@ Comandos: `B` = ruta de Blender de `config.json`, `A` = `archives`, `M` = `mods`
 | `isabella` | Isabella | `Outfit` | 0-4 | PAKs anidados en update.pak; humana muy alta (cabeza a ~2,06 m, pelo hasta 2,37), proporciones normales; LOD 4 pequeño (3156): pide `"lods"` con el último nivel bajo (~2350) |
 | `pasadena` | Pasadena O'Possum (`DriverPOM`) | `UpperBody` | 0-4 | PAKs anidados en update2.pak; esqueleto casi igual que Megumi (1,69 m), LOD 0 18 550 |
 | `brio` | Dr. Nitrus Brio (`DriverNBO`, materiales `DriverNBrio`) | `NBrio` | 0-4 | PAKs anidados en update2.pak; 2 m, cabeza enorme, cuello largo, brazos largos; dos entradas de nombre, `availableDrivers_29` y `_43` (la que muestra la selección); `names` cambia las dos |
-| `velo` | Real Velo (`DriverRealVelo`, modelos `RealVelo`) | `Body` | 0,1,3,4 | PAKs anidados en update.pak; 1,09 m con pelo, cabeza enorme, torso corto y ancho, piernas y brazos cortos (cadera a 0,35 m): para personajes rechonchos o cabezones (dibujos tipo huevo/bola). Al volante sus manos llegan delante, al aro; sus LODs reducidos crecen mucho al exportar: `"lods"` con factores ~0.88, 0.78 y 0.66 (LOD 1, 3, 4) |
+| `velo` | Real Velo (`DriverRealVelo`, modelos `RealVelo`) | `Body` | 0,1,3,4 | PAKs anidados en update.pak; 1,09 m con pelo, cabeza enorme, torso corto y ancho, piernas y brazos cortos (cadera a 0,35 m): para personajes rechonchos o cabezones (dibujos tipo huevo/bola). Al volante sus manos llegan delante, al aro |
+| `komodojoe` | Komodo Joe (`DriverKomodoJoe`, modelos `KomodoJoeDriver`) | `Skin` | 0,1,3,4 | encorvado, cuello largo, hocico largo, túnica con muchos huesos de tela, cola corta (`Bone_Tail`); piernas abiertas al volante |
+| `pinstripe` | Pinstripe (`DriverPinstripe`) | `PinstripeDriver` | 0-4 | erguido, cadera a 1,06 m, cabeza a 1,94 m, orejas (`Bone_[LR]_Ear`), brazos estirados al volante; bípedo de dibujo con proporciones normales (buena opción para antropomorfos). Su LOD 3/4 solo tiene `PinstripeDriver` (no uses `_Clothes`) |
 
 **Añadir otro piloto:** busca su nombre interno en `looseData/systemData_en.lng` (dentro de
 `update2.pak`; p. ej. "Hunter" → `DriverHunter`), sus archivos `Driver<X>_Outfit_Default_skins.pak`,
@@ -69,7 +71,14 @@ Comandos: `B` = ruta de Blender de `config.json`, `A` = `archives`, `M` = `mods`
 `archives/<nombre>.pak` dentro de `update.pak`/`update2.pak`; `pak.open_archive` los encuentra
 igual). Lista sus `actors_stripped/*.igz` para ver el patrón de nombres de LOD, y usa
 `character_mod.material_images()` sobre el `materialinstances/...igz` para elegir el slot (el
-material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `character(...)`.
+material del cuerpo; evita los metálicos/pelo/fur; elige uno que esté en **todos** los LODs: cuenta
+los vértices por material de cada LOD con `Model(...).draw_calls`). Añade la entrada con `character(...)`
+y su entrada en `UI` de `ui_mod.py` (debe tener los mismos pilotos que `CHARACTERS`): `name` = los
+objetos `SystemData_availableDrivers_<N>` y `Skin_<X>_Default` cuyo `_displayName` es el del piloto
+(léelos con `ui_mod.localized()` sobre `systemData_en.lng`), `portrait` = el `<x>` de
+`octane_ui_hud_racerportrait_<x>` de su `Driver<X>.pak`, `icon` = el número de
+`octane_ui_custo_ico_char_racer_NN` del material `Racer_<X>` (`material_images()` sobre
+`RacerPortraits_materials.igz` de `juicedomain_hub.pak`).
 
 ## Flujo para un modelo nuevo
 
@@ -90,6 +99,10 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
    - escaneo sin esqueleto: `vaultboy_on_coco.json` (+ `vaultboy_joints_reference.json`);
    - esqueleto estilo Mixamo (`Hips`, `LeftArm`...), párpados cerrados: `sonic_on_cortex.json`;
    - bípedo sobre cuadrúpedo (Pura): `rigby_on_pura.json`;
+   - modelo subdividido muy denso (cientos de miles de vértices), ojos de lente + disco de iris,
+     guantes de dibujo animado, cola: `ratchet_on_pinstripe.json` + `ratchet_prep.py` (des-subdivide,
+     arregla los ojos, rellena huecos del torso y nombra los huesos de la mano derecha como los de
+     la izquierda) y luego `curl.py` (dedos cerrados); su `"model"` es la salida de `curl.py`;
    - escultura sin esqueleto con los brazos en relieve pegados al cuerpo (no hay piel debajo):
      `jake_on_velo.json` + `jake_velo_prep.py` (quita la capa negra de contorno, reduce, aplasta el
      relieve sobre una elipse ajustada a la sección del cuerpo en cada altura, borra las caras que
@@ -214,6 +227,15 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
 - **Cuello corto en el piloto** (Ami: `Neck`→`Head` 10 cm; Tekken: 16 cm): estirar el cuello lo
   comprime y la cabeza se hunde entre los hombros (se ve encorvado). Cuello y cabeza rígidos con el
   mismo anclaje: `"from": ["<cuello inferior>"], "to": ["Bone_Neck"]` en ambos segmentos.
+- **Ojos de lente** (globo con material semitransparente, p. ej. alfa del material 0.4, y un disco
+  de iris encima o dentro): en el juego todo es opaco y el ojo sale blanco. Ver `ratchet_prep.py`:
+  material del ojo opaco con una sola imagen, todas sus caras mirando hacia fuera desde el centro
+  de su globo (el juego no dibuja las caras giradas y en Blender no se nota), el disco un 3 % por
+  fuera de la superficie del globo medida por rayos desde el centro (coincidentes = z-fighting y
+  gana el blanco), el disco subdividido hasta superar 50 triángulos (los LODs reducidos solo toman
+  el color de islas UV de 50 triángulos o más: un iris más pequeño coge el blanco del globo) y los
+  ojos en un hueso propio protegido con `"lod_keep"`. Comprueba el color que cae en las caras más
+  adelantadas del ojo en cada `_lod<k>.glb` muestreando el atlas, no a ojo.
 - **Ojos cerrados** (párpados pesados a huesos `Eyelid*`): `"drop_groups": ["Eyelid"]` quita esas
   caras y deja ver el globo ocular. Pupila transparente (alfa) → el atlas la pinta sobre el color
   base del material: `"base_colors"` con negro. Los renders `*_model.png` usan los materiales
@@ -255,9 +277,29 @@ material del cuerpo; evita los metálicos/pelo/fur). Añade la entrada con `char
   musculosos la L se nota más: avísalo al elegir piloto.
 - **Manos al volante**: si la mano del modelo es más corta que la del piloto, estira el antebrazo
   hasta `Bone_[LR]_Middle` y ancla ahí la mano (`"to": ["Bone_L_Middle"]`), como en `jake_on_velo.json`.
-- **LODs reducidos** (`blender_fit` `reduced`): parten más vértices en las costuras, así que los
-  `"lods"` llevan factores por nivel (p. ej. 0.9, 0.84, 0.8, 0.76, 0.8). Mira la salida de `build`:
-  **ninguno por encima del juego**. Cara hecha de varias mallas (cara, boca, tarjetas de cejas): al
+- **LODs reducidos** (`blender_fit` `reduced`): cada cara toma de nuevo sus UV del original y
+  `weld_uvs` une en cada vértice las que casi coinciden, así que lo exportado queda cerca del
+  objetivo (~5-10 % por encima por las costuras): empieza con ~0.9 de las cifras de `info` y ajusta
+  el nivel que pase. Mira la salida de `build`: **ninguno por encima del juego**. Si un LOD sale
+  mucho más facetado de lo que permiten sus vértices, cuenta en el `.glb` posiciones distintas frente
+  a vértices exportados: más de ~1,2 vértices por posición es desperdicio (UV partidas), no límite.
+- **Modelo muy denso** (subdividido, >100 000 vértices): colapsarlo hasta el límite del piloto abre
+  agujeros (brazos y hombros desaparecen). Antes de ajustar, des-subdivide en Blender (modificador
+  Decimate `UNSUBDIV`, 2-3 iteraciones) y exporta a `.glb` con `export_animations=False`.
+- **Entrada `.glb`** (o cualquier malla partida en las costuras UV): `"weld": 0.00001`. Sin él la
+  reducción mueve por separado los dos lados de cada costura y se abren grietas por las que se ve
+  el fondo (parecen caras invisibles). Para distinguirlo de caras giradas: cuenta bordes abiertos
+  por hueso en el `_lod<k>.glb` frente al modelo completo, y caras cuyo giro contradice sus normales.
+- **Guantes de dibujo animado** (dedos mucho más separados que los del piloto): un segmento por
+  falange aprieta los dedos sobre los nudillos estrechos del piloto y quedan revueltos. Ciérralos
+  antes con `curl.py` (30° por articulación, pulgar 40°, empezando en el nudillo, no en el
+  metacarpiano) y ponlos rígidos con la palma (`"bones"` de cada falange a `Bone_X_Hand`).
+  `curl.py` acepta `{S}` en cualquier parte del nombre (`MiddleFinger_{S}_2`); si los huesos de un
+  lado tienen otros nombres (`Bone.047`), renómbralos antes (`ratchet_prep.py`).
+- **Colas largas**: atraviesan el kart por detrás; quítalas con `"drop_groups"` (prefijo de sus
+  huesos) salvo que el usuario la quiera.
+- **Botas planas** sobre un pie inclinado del piloto: `"align"` de la bota (tobillo→punta del
+  modelo) a `Bone_X_Foot`→`Bone_X_toe`; si la punta atraviesa el pedal, `"turn": [0, 1, 0, -8]`. Cara hecha de varias mallas (cara, boca, tarjetas de cejas): al
   reducir se separan y abren agujeros; `"lod_keep": ["Bone_Head", "Bone_Neck"]` la protege y la
   reducción se hace en el cuerpo.
 - **Pura es cuadrúpeda**: patas delanteras `Bone_[LR]_Thigh/Calf/Foot` (→ brazos del modelo,

@@ -1196,7 +1196,34 @@ def reduced_mesh(source, target):
                 corners[li] = barycentric_transform(p, a, b, c, ua, ub, uc).xy
         for li, value in corners.items():
             uv[li].uv = value
+    weld_uvs(obj)
     return obj
+
+
+def weld_uvs(obj, tolerance=0.004):
+    """Faces take their UVs one by one, so a vertex they share gets a slightly different UV from
+    each and is exported once per face: a reduced level of detail came out nearly twice its
+    target. At each vertex, UVs closer than `tolerance` (the same island) become one, their
+    mean; real seams (UVs far apart) stay split."""
+    me = obj.data
+    uv = me.uv_layers.active.data
+    by_vertex = {}
+    for loop in me.loops:
+        by_vertex.setdefault(loop.vertex_index, []).append(loop.index)
+    for loops in by_vertex.values():
+        groups = []
+        for li in loops:
+            value = uv[li].uv.copy()
+            group = next((g for g in groups if (g[0] - value).length < tolerance), None)
+            if group:
+                group[1].append(li)
+            else:
+                groups.append((value, [li]))
+        for _, members in groups:
+            if len(members) > 1:
+                mean = sum((uv[li].uv for li in members), Vector((0, 0))) / len(members)
+                for li in members:
+                    uv[li].uv = mean
 
 
 # Reduced copies for the levels of detail ("lods": the game's vertex count per level, from

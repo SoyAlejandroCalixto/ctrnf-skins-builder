@@ -96,6 +96,10 @@ UI = {
                             'juicedomain_startscreen.pak']},
     'velo': {'name': ['SystemData_availableDrivers_32', 'Skin_RealVelo_Default'], 'portrait': 'realvelo', 'icon': '19',
              'archives': ['DriverRealVelo.pak', 'update.pak'] + MENUS},
+    'komodojoe': {'name': ['SystemData_availableDrivers_5', 'Skin_KomodoJoe_Default'], 'portrait': 'komodojoe',
+                  'icon': '09', 'archives': ['driverkomodojoe.pak', 'update.pak'] + MENUS},
+    'pinstripe': {'name': ['SystemData_availableDrivers_10', 'Skin_Pinstripe_Default'], 'portrait': 'pinstripe',
+                  'icon': '02', 'archives': ['driverpinstripe.pak', 'update.pak'] + MENUS},
 }
 assert set(UI) == set(CHARACTERS)
 
