@@ -5,17 +5,17 @@ Workspace para **reemplazar el modelo de la skin por defecto de un piloto** de C
 (FBX / glTF / DAE / OBJ / XPS / escaneos). Los formatos del juego ya están resueltos en `tools/`;
 no hay que volver a estudiarlos. Python 3 sin dependencias (`python -I`) + Blender 5.2 en segundo plano.
 
-Es un repositorio público: cualquiera lo clona, abre Claude Code en él y pide
+Es un repositorio público: cualquiera lo clona, abre en él su agente de programación (Claude Code, Codex, OpenCode, Antigravity...) y pide
 "toma este modelo y mételo al juego reemplazando a <piloto>". Responde en el idioma del usuario.
 
 ## Qué va en este archivo
 
-`CLAUDE.md` es el manual para atender esas peticiones: **cómo se procede para X** (un tipo de
+`AGENTS.md` es el manual para atender esas peticiones: **cómo se procede para X** (un tipo de
 modelo, un piloto, un problema gráfico y su solución, un paso del flujo). Modifícalo solo para
 añadir o corregir instrucciones de ese tipo, escritas en general y válidas para cualquier usuario.
 Nunca apuntes aquí historial ni estado de una instalación concreta: qué mods tiene alguien, fechas,
 qué se probó con tal personaje, rutas personales, nombres elegidos por un usuario. Tampoco guardes
-memorias de Claude Code sobre este proyecto: lo que valga para todos va aquí; lo demás, a ningún sitio.
+memorias del agente sobre este proyecto: lo que valga para todos va aquí; lo demás, a ningún sitio.
 
 ## Primer paso de cada conversación
 
@@ -132,7 +132,7 @@ objetos `SystemData_availableDrivers_<N>` y `Skin_<X>_Default` cuyo `_displayNam
      del tramo colgante, p. ej. `S_Belt[LR]3-5`) y deja el nudo en la pelvis. Con `"drape"` se
      doblan hacia arriba, y pegados al muslo giran con él y quedan de punta como antenas.
 6. **Ajustar**: `"$B" -b --factory-startup --python tools/blender_fit.py -- work/<piloto>.glb work/<n>/fit.json work/<n>/<n>.glb work/<n>/renders`
-   Mira los renders (`front/side/quarter_model.png` vs `_game.png`) con la herramienta Read,
+   Mira los renders (`front/side/quarter_model.png` vs `_game.png`) abriéndolos como imagen,
    sentado en el kart con `tools/blender/seated.py -- <out_lod0.glb> <atlas.png> <out.png> side|quarter|back`
    (sin caras traseras, como el juego)
    y primeros planos con `tools/blender/closeup2.py -- <glb> <atlas.png> <out.png> <ortho> "(x,y,z)" TEXTURE`.
@@ -158,7 +158,7 @@ objetos `SystemData_availableDrivers_<N>` y `Skin_<X>_Default` cuyo `_displayNam
      `"cut_top": true` la corta por el borde superior del marco (y≈19,5 del icono) y baja el
      recorte para que la cabeza quede debajo de esa línea.
    - Para situar la cara, mide en la imagen (p. ej. el recuadro de los píxeles blancos de los ojos),
-     no a ojo: la imagen que ve Claude puede venir escalada.
+     no a ojo: la imagen que ve el agente puede venir escalada.
    Revisa `sheet.jpg` (4 por fila, luego con la ventana dibujada) junto a dos originales
    (`custo_ico_char_racer_NN`, decodificado con `texture.Texture(...).read()` y girado) y, después de
    meterlo, una captura del selector del usuario. La casilla seleccionada sale ampliada: es el juego.
